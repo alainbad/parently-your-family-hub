@@ -31,6 +31,8 @@ import {
   type BabyLogKind,
 } from "@/lib/baby-logs";
 import { getErrorMessage } from "@/lib/errors";
+import { profileQuery } from "@/lib/profile";
+import { resolveStageAnswers, stageHeroLine, useLocalStageAnswers } from "@/lib/baby-stage";
 import { growthMeasurementsQuery } from "@/lib/growth";
 import {
   QUICK_LOG_LABELS,
@@ -87,13 +89,22 @@ function TrackScreen() {
   const { user } = useAuth();
   const babyLogsQuery = useQuery(todaysBabyLogsQuery(user?.id));
   const addBabyLog = useAddBabyLog(user?.id);
+  const profile = useQuery(profileQuery(user?.id));
+  const localAnswers = useLocalStageAnswers();
+  const stageAnswers = resolveStageAnswers(Boolean(user), profile.data, localAnswers);
+  const stageLine = stageAnswers
+    ? stageHeroLine(stageAnswers.stage, stageAnswers.dueDate, stageAnswers.birthDate)
+    : null;
+  const babyName = user ? profile.data?.baby_name?.trim() : undefined;
+  const subtitle =
+    [babyName, stageLine?.eyebrow].filter(Boolean).join(" · ") || "Your family’s daily routines";
 
   const countByKind = (kind: BabyLogKind) =>
     babyLogsQuery.data?.filter((l) => l.kind === kind).length ?? 0;
 
   return (
     <AppShell>
-      <ScreenHeader eyebrow="Track" title="Today's rhythm" subtitle="Baby Noor · 4 months" />
+      <ScreenHeader eyebrow="Track" title="Today's rhythm" subtitle={subtitle} />
 
       <div className="px-6">
         <div className="grid grid-cols-2 gap-3">
