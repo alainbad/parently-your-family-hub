@@ -128,12 +128,7 @@ function HomeScreen() {
             )}
           </div>
 
-          {hero ? (
-            <div className="absolute right-5 top-5 flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-              On track
-            </div>
-          ) : null}
+
         </section>
 
         {/* Bento quick actions */}

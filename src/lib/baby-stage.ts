@@ -11,10 +11,10 @@ export const STAGES: { id: Stage; label: string; hint: string }[] = [
 ];
 
 export const STAGE_HERO_LINES: Record<Stage, string> = {
-  pregnancy: "Baby's growing right on track this week.",
+  pregnancy: "Follow your pregnancy, one week at a time.",
   newborn: "Every day brings a new small milestone.",
   baby: "So much changes week to week at this age.",
-  toddler: "Big feelings, bigger personality — right on schedule.",
+  toddler: "Discover your toddler's changing world.",
   preschool: "Curious, capable, and growing more independent every day.",
 };
 
