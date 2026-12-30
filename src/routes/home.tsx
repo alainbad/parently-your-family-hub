@@ -127,8 +127,6 @@ function HomeScreen() {
               </Link>
             )}
           </div>
-
-
         </section>
 
         {/* Bento quick actions */}

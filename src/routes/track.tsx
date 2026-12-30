@@ -96,8 +96,8 @@ function TrackScreen() {
     ? stageHeroLine(stageAnswers.stage, stageAnswers.dueDate, stageAnswers.birthDate)
     : null;
   const babyName = user ? profile.data?.baby_name?.trim() : undefined;
-  const subtitle = [babyName, stageLine?.eyebrow].filter(Boolean).join(" · ") ||
-    "Your family’s daily routines";
+  const subtitle =
+    [babyName, stageLine?.eyebrow].filter(Boolean).join(" · ") || "Your family’s daily routines";
 
   const countByKind = (kind: BabyLogKind) =>
     babyLogsQuery.data?.filter((l) => l.kind === kind).length ?? 0;

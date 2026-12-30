@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { addMonths, differenceInCalendarDays, differenceInCalendarMonths } from "date-fns";
 
 export type Stage = "pregnancy" | "newborn" | "baby" | "toddler" | "preschool";
 
@@ -73,6 +74,7 @@ export function deriveStage(
 ): Stage {
   if (stage === "pregnancy" || !birthDate) return stage;
   const weeks = ageInWeeks(birthDate, today);
+  if (!Number.isFinite(weeks) || parseDateOnly(birthDate) > today) return stage;
   if (weeks < 13) return "newborn"; // 0-3 months
   if (weeks < 52) return "baby"; // 3-12 months
   if (weeks < 156) return "toddler"; // 1-3 years
@@ -102,33 +104,37 @@ export function resolveStageAnswers(
   return { ...raw, stage: deriveStage(raw.stage, raw.birthDate) };
 }
 
-const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 /** ISO "yyyy-mm-dd" parsed as a local calendar date, not UTC midnight. */
 function parseDateOnly(iso: string): Date {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return new Date(NaN);
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
+    ? date
+    : new Date(NaN);
 }
 
 /** Standard 40-week (280-day) pregnancy convention, clamped to 1–42. */
 export function pregnancyWeek(dueDateIso: string, today: Date = new Date()): number {
   const dueDate = parseDateOnly(dueDateIso);
-  const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / MS_PER_DAY);
+  const daysUntilDue = differenceInCalendarDays(dueDate, today);
   const week = 40 - Math.round(daysUntilDue / 7);
   return Math.min(42, Math.max(1, week));
 }
 
 export function ageInWeeks(birthDateIso: string, today: Date = new Date()): number {
   const birthDate = parseDateOnly(birthDateIso);
-  return Math.max(0, Math.floor((today.getTime() - birthDate.getTime()) / MS_PER_WEEK));
+  return Math.max(0, Math.floor(differenceInCalendarDays(today, birthDate) / 7));
 }
 
 export function ageLabel(birthDateIso: string, today: Date = new Date()): string {
   const weeks = ageInWeeks(birthDateIso, today);
+  const birthDate = parseDateOnly(birthDateIso);
+  if (!Number.isFinite(weeks) || birthDate > today) return "";
   if (weeks < 1) return "Born this week";
   if (weeks < 12) return `${weeks} week${weeks === 1 ? "" : "s"} old`;
-  const months = Math.floor(weeks / 4.345);
+  let months = differenceInCalendarMonths(today, birthDate);
+  if (addMonths(birthDate, months) > today) months -= 1;
   if (months < 24) return `${months} month${months === 1 ? "" : "s"} old`;
   const years = Math.floor(months / 12);
   return `${years} year${years === 1 ? "" : "s"} old`;
@@ -141,11 +147,12 @@ export function stageHeroLine(
   birthDate: string | null | undefined,
   today: Date = new Date(),
 ): { eyebrow: string; title: string } | null {
-  if (stage === "pregnancy" && dueDate) {
+  if (stage === "pregnancy" && dueDate && Number.isFinite(parseDateOnly(dueDate).getTime())) {
     return { eyebrow: `Week ${pregnancyWeek(dueDate, today)}`, title: STAGE_HERO_LINES.pregnancy };
   }
   if (stage !== "pregnancy" && birthDate) {
-    return { eyebrow: ageLabel(birthDate, today), title: STAGE_HERO_LINES[stage] };
+    const eyebrow = ageLabel(birthDate, today);
+    return eyebrow && STAGE_HERO_LINES[stage] ? { eyebrow, title: STAGE_HERO_LINES[stage] } : null;
   }
   return null;
 }

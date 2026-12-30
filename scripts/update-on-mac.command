@@ -11,7 +11,7 @@ if [ "$(git symbolic-ref --quiet --short HEAD || true)" != "main" ]; then
   echo "Stopped: switch to main after saving your current work."
   exit 1
 fi
-if [ -n "$(git status --porcelain)" ]; then
+if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
   echo "Stopped: save and commit or move your local changes before updating."
   exit 1
 fi
@@ -25,5 +25,8 @@ if ! git merge-base --is-ancestor HEAD "$target"; then
   echo "Stopped: local main has commits that need review before updating."
   exit 1
 fi
-git merge --ff-only "$target"
+if ! git merge --ff-only --no-overwrite-ignore "$target"; then
+  echo "Stopped: the update could not be applied without replacing local files."
+  exit 1
+fi
 echo "Parently source is up to date. Follow the iOS build instructions before archiving."
